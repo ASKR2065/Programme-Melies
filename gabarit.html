@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Méliès, programme</title>
+<meta name="claude:search" content="Programme lisible du cinéma Le Méliès à Montreuil : les films du jour et de la semaine avec affiches, synopsis et horaires. Deux onglets, Aujourd'hui et Semaine, avec des horaires cliquables vers la billetterie. Ressemble à une feuille de programme de cinéma d'art et essai.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  : un programme de cinéma de quartier, net, rapide à lire, sans fioritures.
+   IDEA   : la feuille de programme imprimée qu'on prend au guichet, en mieux rangée.
+   PICTURE: les affiches elles-mêmes, en colonne, chacune avec ses horaires en gros.
+   COLOUR/TYPE : noir salle + blanc écran + rouge ticket ; Big Shoulders (lettrage de fronton) + Instrument Sans.
+   LAYOUT : bandeau noir avec les deux onglets, puis une liste de films ; une colonne sur téléphone. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#101014);--ink:light-dark(#14141a,#f2f0ec);--mute:light-dark(#5f5f6a,#a9a7b0);
+ --line:light-dark(#e6e4e0,#26262e);--card:light-dark(#ffffff,#17171d);--band:#111116;--bandink:#f4f1ea;
+ --red:light-dark(#c8201a,#ff5a4a);--chip:light-dark(#f3f1ee,#22222a);--past:light-dark(#b9b7b2,#55545c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--band);color:var(--bandink);padding:26px 0 0;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font:800 clamp(32px,6vw,48px)/1.05 "Big Shoulders Display",sans-serif;margin:0;letter-spacing:.01em}
+h1 span{color:#ff5a4a}
+.maj{font-size:13px;color:#b8b5ad}
+.tabs{display:flex;gap:4px;margin-top:18px}
+.tab{appearance:none;border:0;background:transparent;color:#c9c6be;font:700 22px/1 "Big Shoulders Display",sans-serif;
+ padding:14px 20px 12px;min-height:48px;border-radius:10px 10px 0 0;cursor:pointer;letter-spacing:.02em}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tab:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #ff5a4a;outline-offset:2px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:22px 0 8px}
+h2{font:800 clamp(28px,4.4vw,40px)/1.05 "Big Shoulders Display",sans-serif;margin:0;flex:1 1 auto;text-wrap:balance}
+.nav{display:flex;gap:6px}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;
+ min-height:44px;min-width:44px;padding:0 16px;font:600 15px/1 "Instrument Sans",sans-serif;cursor:pointer}
+.btn[disabled]{opacity:.35;cursor:default}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{color:var(--mute);font-size:15px;margin:0 0 8px}
+.film{display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;padding:24px 0;border-top:1px solid var(--line)}
+.poster{width:150px;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:var(--chip);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.poster img{width:100%;height:100%;object-fit:cover;display:block}
+.poster .ph{display:grid;place-items:center;height:100%;padding:10px;text-align:center;font:700 18px/1.1 "Big Shoulders Display",sans-serif;color:var(--mute)}
+.film h3{font:800 clamp(24px,3.2vw,30px)/1.05 "Big Shoulders Display",sans-serif;margin:0 0 6px;text-wrap:balance}
+.film h3 a{color:inherit;text-decoration:none}.film h3 a:hover{text-decoration:underline}
+.meta{color:var(--mute);font-size:15px;margin:0 0 10px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:4px;border:1px solid currentColor;margin-right:6px;vertical-align:1px;white-space:nowrap}
+.tag.ap{color:var(--red)}
+.times{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.t{display:inline-flex;align-items:baseline;gap:6px;min-height:44px;padding:9px 14px;border-radius:8px;background:var(--chip);
+ color:var(--ink);text-decoration:none;font:700 21px/1 "Big Shoulders Display",sans-serif;white-space:nowrap}
+.t small{font:600 12px/1 "Instrument Sans",sans-serif;color:var(--mute)}
+a.t:hover{background:var(--red);color:#fff}a.t:hover small{color:#fff}
+.t.past{color:var(--past);background:transparent;border:1px dashed var(--line)}
+.next{background:var(--red);color:#fff}.next small{color:#ffe1dc}
+.days{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:4px 0 14px;align-items:center}
+.days .d{font-weight:600;font-size:15px;white-space:nowrap}
+.days .d.today{color:var(--red)}
+.days .d.gone{color:var(--past)}
+.days .times{margin:0}
+.days .t{font-size:18px;min-height:40px;padding:8px 12px}
+.syn{margin:0;max-width:68ch;white-space:pre-line;color:var(--ink)}
+.syn.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.more{appearance:none;border:0;background:none;color:var(--red);font:600 15px "Instrument Sans",sans-serif;padding:8px 0;min-height:44px;cursor:pointer}
+.empty{padding:48px 0;color:var(--mute);font-size:18px}
+footer{color:var(--mute);font-size:13px;padding:28px 0 40px;border-top:1px solid var(--line);margin-top:12px}
+footer a{color:inherit}
+@media(max-width:600px){
+ .film{grid-template-columns:96px minmax(0,1fr);gap:14px}
+ .poster{width:96px}
+ .tab{font-size:20px;padding:12px 14px 10px}
+ .days{grid-template-columns:minmax(0,1fr)}.days .d{margin-top:6px}
+ header{position:static}
+}
+@media(prefers-reduced-motion:no-preference){.film{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top"><h1>Le Méliès <span>·</span> Montreuil</h1><div class="maj" id="maj"></div></div>
+  <div class="tabs" role="tablist">
+   <button class="tab" role="tab" id="tab-jour" aria-selected="true" data-v="jour">Aujourd'hui</button>
+   <button class="tab" role="tab" id="tab-semaine" aria-selected="false" data-v="semaine">Semaine</button>
+  </div>
+ </div>
+</header>
+<main class="wrap" id="main"><p class="empty">Chargement du programme…</p></main>
+<footer class="wrap">Horaires repris du site du <a href="https://meliesmontreuil.fr/FR/43/horaires-cinema-le-melies-montreuil.html">cinéma Le Méliès</a>. Cliquer un horaire ouvre la billetterie. Cinéma Le Méliès, 12 place Jean-Jaurès, Montreuil.</footer>
+<script>
+{
+const DATA = /*DONNEES*/null;
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const fromIso = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const addDays = (s, n) => { const d = fromIso(s); d.setDate(d.getDate()+n); return iso(d); };
+const fmtJour = (s, opts={weekday:'long', day:'numeric', month:'long'}) => fromIso(s).toLocaleDateString('fr-FR', opts);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const now = new Date(), TODAY = iso(now), NOWT = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+const isPast = s => s.jour < TODAY || (s.jour === TODAY && s.heure < NOWT);
+const hh = h => h.replace(':', 'h');
+
+const films = (DATA && DATA.films) || [];
+const allDays = [...new Set(films.flatMap(f => f.seances.map(s => s.jour)))].sort();
+const weeks = (DATA && DATA.semaines) || [];
+let state = { vue: 'jour', jour: allDays.includes(TODAY) ? TODAY : (allDays.find(d => d >= TODAY) || allDays[0] || TODAY), sem: 0, open: new Set() };
+state.sem = Math.max(0, weeks.findLastIndex ? weeks.findLastIndex(w => w <= TODAY) : 0);
+
+if (DATA) $('#maj').textContent = 'Programme récupéré le ' + fmtJour(DATA.recupere_le.slice(0,10), {day:'numeric', month:'long'}) + ' à ' + hh(DATA.recupere_le.slice(11));
+
+function poster(f) {
+  return `<a class="poster" href="${esc(f.fiche)}" aria-hidden="true" tabindex="-1">${f.affiche_img
+    ? `<img src="${esc(f.affiche_img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="ph">${esc(f.titre)}</span>`}</a>`;
+}
+function head(f) {
+  const bits = [f.genre, f.duree && f.duree.replace(/^0/, ''), f.realisation && 'de ' + f.realisation].filter(Boolean);
+  const versions = [...new Set(f.seances.map(s => s.version).filter(Boolean))];
+  return `<h3><a href="${esc(f.fiche)}">${esc(f.titre)}</a></h3>
+   <p class="meta">${f.avant_premiere ? '<span class="tag ap">Avant-première</span>' : ''}${versions.map(v => `<span class="tag">${esc(v)}</span>`).join('')}${esc(bits.join(' · '))}${f.avec ? `<br>Avec ${esc(f.avec)}` : ''}${f.public && f.public !== 'Tout public' ? ` · ${esc(f.public)}` : ''}</p>`;
+}
+function synopsis(f) {
+  const t = f.synopsis || f.resume_court || '';
+  if (!t) return '';
+  const open = state.open.has(f.id), long = t.length > 320;
+  return `<p class="syn${long && !open ? ' clamp' : ''}">${esc(t)}</p>${long ? `<button class="more" data-id="${esc(f.id)}">${open ? 'Réduire' : 'Lire la suite'}</button>` : ''}`;
+}
+function chips(list, multiVersion, firstNext) {
+  return `<div class="times">${list.map(s => {
+    const past = isPast(s), v = multiVersion ? `<small>${esc(s.version)}</small>` : '';
+    const cls = past ? 't past' : 't' + (s === firstNext ? ' next' : '');
+    return past ? `<span class="${cls}" title="Séance passée">${hh(s.heure)}${v}</span>`
+                : `<a class="${cls}" href="${esc(s.resa)}" target="_blank" rel="noopener" title="Réserver">${hh(s.heure)}${v}</a>`;
+  }).join('')}</div>`;
+}
+
+function vueJour() {
+  const j = state.jour, i = allDays.indexOf(j);
+  const rows = films.map(f => ({ f, s: f.seances.filter(s => s.jour === j) })).filter(r => r.s.length);
+  const nextOf = r => r.s.find(s => !isPast(s));
+  rows.sort((a, b) => ((nextOf(a)?.heure ?? '99') + a.s[0].heure).localeCompare((nextOf(b)?.heure ?? '99') + b.s[0].heure));
+  const titre = j === TODAY ? "Aujourd'hui, " + fmtJour(j) : cap(fmtJour(j));
+  return `<div class="bar"><h2>${esc(titre)}</h2><div class="nav">
+    <button class="btn" data-go="-1" ${i <= 0 ? 'disabled' : ''} aria-label="Jour précédent">‹</button>
+    ${j !== TODAY && allDays.includes(TODAY) ? `<button class="btn" data-go="0">Aujourd'hui</button>` : ''}
+    <button class="btn" data-go="1" ${i < 0 || i >= allDays.length - 1 ? 'disabled' : ''} aria-label="Jour suivant">›</button></div></div>
+   <p class="count">${rows.length} film${rows.length > 1 ? 's' : ''} · ${rows.reduce((n, r) => n + r.s.length, 0)} séances</p>
+   ${rows.length ? rows.map(r => {
+      const multi = new Set(r.s.map(s => s.version)).size > 1;
+      return `<article class="film">${poster(r.f)}<div>${head(r.f)}${chips(r.s, multi, j === TODAY ? nextOf(r) : null)}${synopsis(r.f)}</div></article>`;
+    }).join('') : `<p class="empty">Aucune séance ce jour-là dans le programme récupéré.</p>`}`;
+}
+
+function vueSemaine() {
+  const debut = weeks[state.sem] || allDays[0], fin = addDays(debut, 6);
+  const inWeek = s => s.jour >= debut && s.jour <= fin;
+  const rows = films.map(f => ({ f, s: f.seances.filter(inWeek) })).filter(r => r.s.length);
+  rows.sort((a, b) => (b.f.avant_premiere - a.f.avant_premiere) || b.s.length - a.s.length || a.f.titre.localeCompare(b.f.titre));
+  const lbl = `Du ${fmtJour(debut, {weekday:'long', day:'numeric'})} au ${fmtJour(fin, {weekday:'long', day:'numeric', month:'long'})}`;
+  return `<div class="bar"><h2>${esc(lbl)}</h2><div class="nav">
+    ${weeks.map((w, k) => `<button class="btn${k === state.sem ? ' on' : ''}" data-sem="${k}">${k === 0 ? 'Cette semaine' : 'Semaine du ' + fmtJour(w, {day:'numeric', month:'short'})}</button>`).join('')}
+   </div></div>
+   <p class="count">${rows.length} films à l'affiche · la semaine de cinéma va du mercredi au mardi</p>
+   ${rows.map(r => {
+      const multi = new Set(r.s.map(s => s.version)).size > 1;
+      const byDay = [...new Set(r.s.map(s => s.jour))];
+      const days = byDay.map(d => {
+        const gone = d < TODAY, cls = d === TODAY ? 'd today' : gone ? 'd gone' : 'd';
+        return `<div class="${cls}">${esc(cap(fmtJour(d, {weekday:'short', day:'numeric'})))}${d === TODAY ? ' (auj.)' : ''}</div>${chips(r.s.filter(s => s.jour === d), multi, null)}`;
+      }).join('');
+      return `<article class="film">${poster(r.f)}<div>${head(r.f)}<div class="days">${days}</div>${synopsis(r.f)}</div></article>`;
+    }).join('') || '<p class="empty">Aucun film dans le programme récupéré pour cette semaine.</p>'}`;
+}
+
+function render() {
+  for (const t of document.querySelectorAll('.tab')) t.setAttribute('aria-selected', t.dataset.v === state.vue);
+  $('#main').innerHTML = !DATA ? '<p class="empty">Pas de données : lancez recuperer.py pour générer la page.</p>'
+    : state.vue === 'jour' ? vueJour() : vueSemaine();
+}
+function fromHash() { const h = location.hash.slice(1); state.vue = h === 'semaine' ? 'semaine' : 'jour'; render(); }
+
+document.addEventListener('click', e => {
+  const tab = e.target.closest('.tab');
+  if (tab) { state.vue = tab.dataset.v; try { history.replaceState(null, '', '#' + state.vue); } catch (_) {} render(); return; }
+  const go = e.target.closest('[data-go]');
+  if (go) { const n = +go.dataset.go; state.jour = n === 0 ? TODAY : allDays[allDays.indexOf(state.jour) + n] || state.jour; render(); return; }
+  const sem = e.target.closest('[data-sem]');
+  if (sem) { state.sem = +sem.dataset.sem; render(); return; }
+  const more = e.target.closest('.more');
+  if (more) { const id = more.dataset.id; state.open.has(id) ? state.open.delete(id) : state.open.add(id); render(); }
+});
+addEventListener('hashchange', fromHash);
+fromHash();
+}
+</script>
+</body>
+</html>
