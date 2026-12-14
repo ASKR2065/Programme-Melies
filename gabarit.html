@@ -4,7 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le Méliès, programme</title>
-<meta name="claude:search" content="Programme lisible du cinéma Le Méliès à Montreuil : les films du jour et de la semaine avec affiches, synopsis et horaires. Deux onglets, Aujourd'hui et Semaine, avec recherche, filtres par version, genre et horaire, et des horaires cliquables vers la billetterie. Ressemble à une feuille de programme de cinéma d'art et essai.">
+<meta name="claude:search" content="Programme lisible du cinéma Le Méliès à Montreuil : les films du jour et de la semaine avec affiches, synopsis et horaires. Deux onglets, Aujourd'hui et Semaine, avec recherche, filtres par version et par genre, et des horaires cliquables vers la billetterie. Ressemble à une feuille de programme de cinéma d'art et essai.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111116">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Méliès">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icones/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -26,6 +34,7 @@ header{background:var(--band);color:var(--bandink);padding:26px 0 0;position:sti
 h1{font:800 clamp(32px,6vw,48px)/1.05 "Big Shoulders Display",sans-serif;margin:0;letter-spacing:.01em}
 h1 span{color:#ff5a4a}
 .maj{font-size:13px;color:#b8b5ad}
+.maj[data-off="1"]::after{content:" · hors connexion";color:#ff8a7d}
 .tabs{display:flex;gap:4px;margin-top:18px}
 .tab{appearance:none;border:0;background:transparent;color:#c9c6be;font:700 22px/1 "Big Shoulders Display",sans-serif;
  padding:14px 20px 12px;min-height:48px;border-radius:10px 10px 0 0;cursor:pointer;letter-spacing:.02em}
@@ -74,7 +83,6 @@ a.t:hover{background:var(--red);color:#fff}a.t:hover small{color:#fff}
 .search .x[hidden]{display:none}
 select{min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:16px "Instrument Sans",sans-serif}
 .chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.chips .sep{width:1px;height:26px;background:var(--line);margin:0 4px}
 .chips .btn{min-height:40px;font-size:14px;padding:0 14px}
 .chips .reset{color:var(--red);border-color:transparent;background:none}
 .hint{margin:4px 0 0;color:var(--mute)}
@@ -88,7 +96,7 @@ footer a{color:inherit}
  .days{grid-template-columns:minmax(0,1fr)}.days .d{margin-top:6px}
  .filtres{grid-template-columns:minmax(0,1fr) auto;padding-top:14px}
  .search{grid-column:1/-1}
- select{max-width:100%}
+ select{grid-column:1/-1;width:100%}
  .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 calc(-1 * max(4vw,16px));padding:2px max(4vw,16px) 6px;scrollbar-width:none}
  .chips .btn{flex:none}
  header{position:static}
@@ -133,10 +141,9 @@ const films = (DATA && DATA.films) || [];
 const allDays = [...new Set(films.flatMap(f => f.seances.map(s => s.jour)))].sort();
 const weeks = (DATA && DATA.semaines) || [];
 const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const F = { q: '', genre: '', version: '', moment: '' };
+const F = { q: '', genre: '', version: '' };
 const VERSIONS = [['', 'Toutes versions'], ['VF', 'VF'], ['VO', 'VO sous-titrée']];
-const MOMENTS = [['', 'Toute la journée'], ['jour', 'Avant 18h'], ['soir', 'Soirée (18h et après)']];
-const filtering = () => !!(F.q || F.genre || F.version || F.moment);
+const filtering = () => !!(F.q || F.genre || F.version);
 const matchFilm = f => {
   if (F.genre && f.genre !== F.genre) return false;
   if (!F.q) return true;
@@ -146,8 +153,6 @@ const matchFilm = f => {
 const matchSeance = s => {
   if (F.version === 'VF' && !/^VF/.test(s.version)) return false;
   if (F.version === 'VO' && !/^VO/.test(s.version)) return false;
-  if (F.moment === 'jour' && s.heure >= '18:00') return false;
-  if (F.moment === 'soir' && s.heure < '18:00') return false;
   return true;
 };
 const pick = (scope) => films.filter(matchFilm).map(f => ({ f, s: f.seances.filter(s => scope(s) && matchSeance(s)) })).filter(r => r.s.length);
@@ -235,7 +240,7 @@ function vueSemaine() {
 
 function renderChips() {
   const grp = (key, list) => list.map(([v, l]) => `<button type="button" class="btn${F[key] === v ? ' on' : ''}" data-f="${key}" data-val="${esc(v)}" aria-pressed="${F[key] === v}">${esc(l)}</button>`).join('');
-  $('#chips').innerHTML = grp('version', VERSIONS) + '<span class="sep" aria-hidden="true"></span>' + grp('moment', MOMENTS)
+  $('#chips').innerHTML = grp('version', VERSIONS)
     + (filtering() ? '<button type="button" class="btn reset" data-reset>Tout effacer</button>' : '');
   $('#qx').hidden = !F.q;
   $('#genre').value = F.genre;
@@ -251,7 +256,7 @@ function fromHash() { const h = location.hash.slice(1); state.vue = h === 'semai
 document.addEventListener('click', e => {
   const fb = e.target.closest('[data-f]');
   if (fb) { F[fb.dataset.f] = fb.dataset.val; save(); render(); return; }
-  if (e.target.closest('[data-reset]')) { F.q = F.genre = F.version = F.moment = ''; $('#q').value = ''; save(); render(); return; }
+  if (e.target.closest('[data-reset]')) { F.q = F.genre = F.version = ''; $('#q').value = ''; save(); render(); return; }
   if (e.target.closest('#qx')) { F.q = ''; $('#q').value = ''; $('#q').focus(); render(); return; }
   const tab = e.target.closest('.tab, [data-v]');
   if (tab) { window.scrollTo({ top: 0 }); state.vue = tab.dataset.v; try { history.replaceState(null, '', '#' + state.vue); } catch (_) {} render(); return; }
@@ -263,10 +268,26 @@ document.addEventListener('click', e => {
   if (more) { const id = more.dataset.id; state.open.has(id) ? state.open.delete(id) : state.open.add(id); render(); }
 });
 addEventListener('hashchange', fromHash);
+// App installée sur l'écran d'accueil : pas de « tirer pour actualiser » sur iPhone.
+// Au retour dans l'app, on recharge si le jour a changé ou si un programme plus récent est en ligne.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (_) {}
+}
+let dernierControle = Date.now();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !DATA) return;
+  if (iso(new Date()) !== TODAY) { location.reload(); return; }
+  if (Date.now() - dernierControle < 10 * 60 * 1000 || !navigator.onLine) return;
+  dernierControle = Date.now();
+  fetch('programme.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
+    .then(d => { if (d && d.recupere_le > DATA.recupere_le) location.reload(); }).catch(() => {});
+});
+const horsLigne = () => { $('#maj').dataset.off = navigator.onLine ? '' : '1'; };
+addEventListener('online', horsLigne); addEventListener('offline', horsLigne); horsLigne();
 const genres = [...new Set(films.map(f => f.genre).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
 $('#genre').insertAdjacentHTML('beforeend', genres.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join(''));
-function save() { try { localStorage.setItem('melies-filtres', JSON.stringify({ version: F.version, moment: F.moment })); } catch (_) {} }
-try { Object.assign(F, JSON.parse(localStorage.getItem('melies-filtres') || '{}')); } catch (_) {}
+function save() { try { localStorage.setItem('melies-filtres', JSON.stringify({ version: F.version })); } catch (_) {} }
+try { const m = JSON.parse(localStorage.getItem('melies-filtres') || '{}'); if (['', 'VF', 'VO'].includes(m.version)) F.version = m.version; } catch (_) {}
 let tq;
 $('#q').addEventListener('input', e => { clearTimeout(tq); tq = setTimeout(() => { F.q = e.target.value.trim(); render(); }, 120); });
 $('#genre').addEventListener('change', e => { F.genre = e.target.value; render(); });

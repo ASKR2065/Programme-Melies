@@ -16,6 +16,7 @@ import datetime as dt
 import io
 import json
 import re
+import shutil
 import sys
 import time
 import urllib.parse
@@ -174,6 +175,8 @@ def main():
         sortie = Path(sys.argv[sys.argv.index("--sortie") + 1]).resolve()
         sortie.mkdir(parents=True, exist_ok=True)
         nom = "index.html"
+        if (ICI / "public").is_dir():  # icônes, manifeste et cache hors connexion de l'app
+            shutil.copytree(ICI / "public", sortie, dirs_exist_ok=True)
     if "--json" in sys.argv or "--sortie" in sys.argv:
         light = {**data, "films": [{k: v for k, v in f.items() if k != "affiche_img"}
                                    for f in data["films"]]}
