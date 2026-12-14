@@ -86,6 +86,7 @@ select{min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius
 .chips .btn{min-height:40px;font-size:14px;padding:0 14px}
 .chips .reset{color:var(--red);border-color:transparent;background:none}
 .hint{margin:4px 0 0;color:var(--mute)}
+.sous{font-size:clamp(24px,3.4vw,30px);padding:26px 0 6px;border-top:3px solid var(--ink);margin-top:18px}
 mark{background:light-dark(#ffe1dc,#5a1d17);color:inherit;border-radius:3px;padding:0 1px}
 footer{color:var(--mute);font-size:13px;padding:28px 0 40px;border-top:1px solid var(--line);margin-top:12px}
 footer a{color:inherit}
@@ -196,46 +197,57 @@ function chips(list, multiVersion, firstNext) {
   }).join('')}</div>`;
 }
 
+const recherche = () => !!(F.q || F.genre);
+const weekLabel = (debut, fin) => `Du ${fmtJour(debut, {weekday:'long', day:'numeric'})} au ${fmtJour(fin, {weekday:'long', day:'numeric', month:'long'})}`;
+const sortWeek = rows => rows.sort((a, b) => (b.f.avant_premiere - a.f.avant_premiere) || b.s.length - a.s.length || a.f.titre.localeCompare(b.f.titre));
+function carteSemaine(r) {
+  const multi = new Set(r.s.map(s => s.version)).size > 1;
+  const days = [...new Set(r.s.map(s => s.jour))].map(d => {
+    const cls = d === TODAY ? 'd today' : d < TODAY ? 'd gone' : 'd';
+    return `<div class="${cls}">${esc(cap(fmtJour(d, {weekday:'short', day:'numeric'})))}${d === TODAY ? ' (auj.)' : ''}</div>${chips(r.s.filter(s => s.jour === d), multi, null)}`;
+  }).join('');
+  return `<article class="film">${poster(r.f)}<div>${head(r.f)}<div class="days">${days}</div>${synopsis(r.f)}</div></article>`;
+}
+
 function vueJour() {
   const j = state.jour, i = allDays.indexOf(j);
   const rows = pick(s => s.jour === j);
-  const ailleurs = filtering() ? pick(s => s.jour !== j && s.jour >= TODAY).filter(r => !rows.some(x => x.f.id === r.f.id)) : [];
+  // Recherche : les films qui ne passent pas ce jour-là sont montrés directement avec leurs prochaines séances.
+  const ailleurs = recherche() ? sortWeek(pick(s => s.jour !== j && s.jour >= TODAY).filter(r => !rows.some(x => x.f.id === r.f.id))) : [];
   const nextOf = r => r.s.find(s => !isPast(s));
   rows.sort((a, b) => ((nextOf(a)?.heure ?? '99') + a.s[0].heure).localeCompare((nextOf(b)?.heure ?? '99') + b.s[0].heure));
   const titre = j === TODAY ? "Aujourd'hui, " + fmtJour(j) : cap(fmtJour(j));
+  const vide = filtering() ? (ailleurs.length ? `<p class="count">Rien ce jour-là pour cette recherche.</p>` : noMatch()) : `<p class="empty">Aucune séance ce jour-là dans le programme récupéré.</p>`;
   return `<div class="bar"><h2>${esc(titre)}</h2><div class="nav">
     <button class="btn" data-go="-1" ${i <= 0 ? 'disabled' : ''} aria-label="Jour précédent">‹</button>
     ${j !== TODAY && allDays.includes(TODAY) ? `<button class="btn" data-go="0">Aujourd'hui</button>` : ''}
     <button class="btn" data-go="1" ${i < 0 || i >= allDays.length - 1 ? 'disabled' : ''} aria-label="Jour suivant">›</button></div></div>
-   <p class="count">${rows.length} film${rows.length > 1 ? 's' : ''} · ${rows.reduce((n, r) => n + r.s.length, 0)} séances</p>
+   ${rows.length ? `<p class="count">${rows.length} film${rows.length > 1 ? 's' : ''} · ${rows.reduce((n, r) => n + r.s.length, 0)} séances</p>` : ''}
    ${rows.length ? rows.map(r => {
       const multi = new Set(r.s.map(s => s.version)).size > 1;
       return `<article class="film">${poster(r.f)}<div>${head(r.f)}${chips(r.s, multi, j === TODAY ? nextOf(r) : null)}${synopsis(r.f)}</div></article>`;
-    }).join('') : filtering() ? noMatch() : `<p class="empty">Aucune séance ce jour-là dans le programme récupéré.</p>`}
-   ${ailleurs.length ? `<p class="hint">${ailleurs.length === 1 ? 'Un autre film correspond' : ailleurs.length + ' autres films correspondent'} les autres jours : ${ailleurs.slice(0, 4).map(r => esc(r.f.titre)).join(', ')}${ailleurs.length > 4 ? '…' : '.'}<br><button class="btn" data-v="semaine">Voir dans la semaine</button></p>` : ''}`;
+    }).join('') : vide}
+   ${ailleurs.length ? `<h2 class="sous">Les autres jours</h2><p class="count">${ailleurs.length} film${ailleurs.length > 1 ? 's' : ''} pour cette recherche</p>${ailleurs.map(carteSemaine).join('')}` : ''}`;
 }
 
 function vueSemaine() {
+  // Recherche : toutes les semaines à venir d'un coup, sans avoir à changer de semaine.
+  if (recherche()) {
+    const blocs = weeks.map(w => {
+      const fin = addDays(w, 6);
+      return { w, fin, rows: sortWeek(pick(s => s.jour >= w && s.jour <= fin && s.jour >= TODAY)) };
+    }).filter(b => b.rows.length);
+    const n = new Set(blocs.flatMap(b => b.rows.map(r => r.f.id))).size;
+    return `<div class="bar"><h2>${n} film${n > 1 ? 's' : ''} pour cette recherche</h2></div>
+     ${blocs.length ? blocs.map(b => `<h2 class="sous">${esc(weekLabel(b.w, b.fin))}</h2>${b.rows.map(carteSemaine).join('')}`).join('') : noMatch()}`;
+  }
   const debut = weeks[state.sem] || allDays[0], fin = addDays(debut, 6);
-  const inWeek = s => s.jour >= debut && s.jour <= fin;
-  const rows = pick(inWeek);
-  const autres = (F.q || F.genre) ? weeks.map((w, k) => ({ k, w, n: k === state.sem ? 0 : pick(s => s.jour >= w && s.jour <= addDays(w, 6) && s.jour >= TODAY).length })).filter(x => x.n) : [];
-  const autresHtml = autres.map(x => `<p class="hint">${x.n === 1 ? 'Un film correspond' : x.n + ' films correspondent'} la semaine du ${esc(fmtJour(x.w, {day:'numeric', month:'long'}))}.<br><button class="btn" data-sem="${x.k}">Voir cette semaine</button></p>`).join('');
-  rows.sort((a, b) => (b.f.avant_premiere - a.f.avant_premiere) || b.s.length - a.s.length || a.f.titre.localeCompare(b.f.titre));
-  const lbl = `Du ${fmtJour(debut, {weekday:'long', day:'numeric'})} au ${fmtJour(fin, {weekday:'long', day:'numeric', month:'long'})}`;
-  return `<div class="bar"><h2>${esc(lbl)}</h2><div class="nav">
+  const rows = sortWeek(pick(s => s.jour >= debut && s.jour <= fin));
+  return `<div class="bar"><h2>${esc(weekLabel(debut, fin))}</h2><div class="nav">
     ${weeks.map((w, k) => `<button class="btn${k === state.sem ? ' on' : ''}" data-sem="${k}">${k === 0 ? 'Cette semaine' : 'Semaine du ' + fmtJour(w, {day:'numeric', month:'short'})}</button>`).join('')}
    </div></div>
    <p class="count">${rows.length} film${rows.length > 1 ? 's' : ''} ${filtering() ? 'correspond' + (rows.length > 1 ? 'ent' : '') : 'à l\'affiche'} · la semaine de cinéma va du mercredi au mardi</p>
-   ${rows.map(r => {
-      const multi = new Set(r.s.map(s => s.version)).size > 1;
-      const byDay = [...new Set(r.s.map(s => s.jour))];
-      const days = byDay.map(d => {
-        const gone = d < TODAY, cls = d === TODAY ? 'd today' : gone ? 'd gone' : 'd';
-        return `<div class="${cls}">${esc(cap(fmtJour(d, {weekday:'short', day:'numeric'})))}${d === TODAY ? ' (auj.)' : ''}</div>${chips(r.s.filter(s => s.jour === d), multi, null)}`;
-      }).join('');
-      return `<article class="film">${poster(r.f)}<div>${head(r.f)}<div class="days">${days}</div>${synopsis(r.f)}</div></article>`;
-    }).join('') || (filtering() ? (autres.length ? '' : noMatch()) : '<p class="empty">Aucun film dans le programme récupéré pour cette semaine.</p>')}${autresHtml}`;
+   ${rows.map(carteSemaine).join('') || (filtering() ? noMatch() : '<p class="empty">Aucun film dans le programme récupéré pour cette semaine.</p>')}`;
 }
 
 function renderChips() {
