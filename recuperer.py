@@ -18,6 +18,7 @@ import json
 import re
 import sys
 import time
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -50,6 +51,14 @@ def get(url, binary=False):
             time.sleep(2 * (essai + 1))
 
 
+def affiche_https(url):
+    """Certaines affiches sont en http:// : un navigateur les bloque sur une page https."""
+    if not url:
+        return None
+    url = urllib.parse.urljoin(BASE + "/", url)
+    return re.sub(r"^http://", "https://", url)
+
+
 def txt(el):
     return re.sub(r"\s+", " ", el.get_text(" ", strip=True)).strip() if el else ""
 
@@ -74,7 +83,7 @@ def parse_semaine(debut):
             "id": m.group(1) if m else txt(f.h3),
             "titre": txt(f.h3),
             "fiche": (lien["href"] if lien else "").replace("http://", "https://"),
-            "affiche": img.get("data-original") if img else None,
+            "affiche": affiche_https(img.get("data-original") if img else None),
             "genre": genre_duree[0].strip() if genre_duree else "",
             "duree": genre_duree[1].strip() if len(genre_duree) > 1 else "",
             "public": txt(f.select_one(".mention-plus")).capitalize(),

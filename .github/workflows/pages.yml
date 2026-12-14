@@ -2,8 +2,10 @@ name: Programme du Méliès
 
 on:
   schedule:
-    # Tous les jours vers 6h30 (heure de Paris en hiver), pour suivre les séances ajoutées
+    # Deux fois par jour (vers 6h30 et 12h50, heure de Paris en hiver) : GitHub retarde
+    # parfois beaucoup les tâches planifiées, le second passage rattrape le premier.
     - cron: "27 5 * * *"
+    - cron: "47 11 * * *"
   workflow_dispatch:
   push:
     branches: [main]
