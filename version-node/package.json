@@ -1,0 +1,15 @@
+{
+  "name": "melies-programme",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Programme lisible du cinéma Le Méliès (Montreuil) : séances du jour et de la semaine, affiches et synopsis, actualisés automatiquement.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "test:render": "node scripts/render-check.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

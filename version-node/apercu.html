@@ -1,0 +1,1124 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Le Méliès Montreuil — Programme des séances</title>
+    <meta
+      name="description"
+      content="Programme du cinéma Le Méliès à Montreuil : séances du jour et de la semaine, affiches et synopsis, actualisés automatiquement."
+    />
+    <style>
+:root {
+  --bg: #f3f4f6;
+  --card: #ffffff;
+  --ink: #1b1d23;
+  --muted: #667085;
+  --line: #e5e7eb;
+  --accent: #b3122f;
+  --accent-soft: #fbe9ec;
+  --header-bg: #17171f;
+  --header-ink: #ffffff;
+  --gold: #9a6b00;
+  --gold-soft: #fdf3d7;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 4px 16px rgba(16, 24, 40, 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101014;
+    --card: #1a1a21;
+    --ink: #f2f3f5;
+    --muted: #9aa1ad;
+    --line: #2c2c35;
+    --accent: #ff5c72;
+    --accent-soft: #3a1d24;
+    --header-bg: #0b0b0f;
+    --gold: #e8c25a;
+    --gold-soft: #3a3113;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.35);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+  line-height: 1.55;
+}
+
+.wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.site-header {
+  background: var(--header-bg);
+  color: var(--header-ink);
+  padding: 18px 0;
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.header-titles h1 {
+  margin: 0;
+  font-size: 1.45rem;
+  letter-spacing: 0.2px;
+}
+
+.header-titles h1 span {
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.tagline {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  opacity: 0.65;
+}
+
+.refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.refresh-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.refresh-btn.loading .refresh-icon {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 20px 0 14px;
+}
+
+.tabs {
+  display: inline-flex;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px;
+  box-shadow: var(--shadow);
+}
+
+.tab {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.tab.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.week-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+
+.nav-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.week-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+  min-width: 190px;
+  text-align: center;
+}
+
+.status {
+  background: var(--gold-soft);
+  color: var(--gold);
+  border: 1px solid currentColor;
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  margin: 0 0 14px;
+  font-size: 0.9rem;
+}
+
+.status.error {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.day-picker {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px 12px;
+  scrollbar-width: thin;
+}
+
+.day-pill {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 64px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--muted);
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+
+.day-pill .dp-name {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.day-pill .dp-num {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.day-pill.active {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.day-pill.active .dp-name,
+.day-pill.active .dp-num {
+  color: #fff;
+}
+
+.day-pill.today:not(.active) {
+  border-color: var(--accent);
+}
+
+.day-pill.today:not(.active) .dp-num {
+  color: var(--accent);
+}
+
+.content {
+  min-height: 200px;
+}
+
+.film-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.film-card {
+  display: flex;
+  gap: 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.poster-wrap {
+  flex: 0 0 132px;
+}
+
+.poster {
+  width: 132px;
+  border-radius: 10px;
+  display: block;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  background: var(--line);
+}
+
+.poster-wrap.no-poster::before {
+  content: '🎬';
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 132px;
+  height: 198px;
+  border-radius: 10px;
+  background: var(--line);
+  font-size: 2rem;
+}
+
+.film-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.film-body h2 {
+  margin: 0 0 4px;
+  font-size: 1.18rem;
+  line-height: 1.3;
+}
+
+.meta {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+
+.badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--line);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.badge.preview {
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+
+.synopsis {
+  margin: 0 0 12px;
+  font-size: 0.93rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  background: transparent;
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+
+a.chip:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.chip .chip-time {
+  font-weight: 700;
+}
+
+.chip .chip-version {
+  font-size: 0.72rem;
+  font-weight: 600;
+  opacity: 0.85;
+  text-transform: uppercase;
+}
+
+.chip.no-link {
+  border-color: var(--line);
+  color: var(--muted);
+  cursor: default;
+}
+
+.film-link {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.film-link:hover {
+  color: var(--accent);
+}
+
+.day-section {
+  margin: 0 0 22px;
+}
+
+.day-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.05rem;
+  margin: 0 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--line);
+}
+
+.day-section.today .day-title {
+  border-bottom-color: var(--accent);
+}
+
+.today-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 6px;
+  padding: 2px 8px;
+}
+
+.week-film {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-bottom: 8px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.week-film summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.week-film summary::-webkit-details-marker {
+  display: none;
+}
+
+.week-film[open] summary {
+  border-bottom: 1px solid var(--line);
+}
+
+.thumb {
+  width: 44px;
+  height: 66px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex: 0 0 44px;
+  background: var(--line);
+}
+
+.week-film-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.week-film-title h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.3;
+}
+
+.week-film-title .meta {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+}
+
+.week-film .chips {
+  margin: 0;
+  justify-content: flex-end;
+}
+
+.week-film-body {
+  padding: 12px 14px;
+}
+
+.week-film-body .synopsis {
+  font-size: 0.9rem;
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 0.92rem;
+  background: var(--card);
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+}
+
+.site-footer {
+  margin: 28px 0 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.site-footer a {
+  color: var(--muted);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 0.78rem;
+}
+
+.legend span b {
+  color: var(--ink);
+}
+
+.last-update {
+  margin: 6px 0 0;
+}
+
+@media (max-width: 640px) {
+  .film-card {
+    flex-direction: column;
+  }
+
+  .poster-wrap,
+  .poster {
+    width: 108px;
+    flex-basis: auto;
+  }
+
+  .poster-wrap.no-poster::before {
+    width: 108px;
+    height: 162px;
+  }
+
+  .week-film summary {
+    flex-wrap: wrap;
+  }
+
+  .week-film .chips {
+    width: 100%;
+    justify-content: flex-start;
+    padding-left: 56px;
+  }
+
+  .week-label {
+    min-width: 0;
+    font-size: 0.82rem;
+  }
+
+  .refresh-label {
+    display: none;
+  }
+}
+
+</style>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <div class="header-titles">
+          <h1>Le Méliès <span>Montreuil</span></h1>
+          <p class="tagline">Programme des séances</p>
+        </div>
+        <button id="refresh" class="refresh-btn" type="button" title="Actualiser le programme">
+          <span class="refresh-icon" aria-hidden="true">⟳</span>
+          <span class="refresh-label">Actualiser</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="toolbar">
+        <div class="tabs" role="tablist" aria-label="Vue du programme">
+          <button id="tab-day" class="tab active" role="tab" aria-selected="true" type="button">
+            À l'affiche aujourd'hui
+          </button>
+          <button id="tab-week" class="tab" role="tab" aria-selected="false" type="button">
+            Toute la semaine
+          </button>
+        </div>
+        <div class="week-nav">
+          <button id="prev-week" class="nav-btn" type="button" aria-label="Semaine précédente">
+            ‹
+          </button>
+          <span id="week-label" class="week-label"></span>
+          <button id="next-week" class="nav-btn" type="button" aria-label="Semaine suivante">
+            ›
+          </button>
+        </div>
+      </div>
+
+      <div id="status" class="status" role="status" hidden></div>
+      <div id="day-picker" class="day-picker" role="group" aria-label="Choix du jour"></div>
+      <section id="content" class="content" aria-live="polite"></section>
+
+      <footer class="site-footer">
+        <div id="legend" class="legend"></div>
+        <p>
+          Données récupérées automatiquement sur
+          <a
+            href="https://meliesmontreuil.fr/FR/43/horaires-cinema-le-melies-montreuil.html"
+            target="_blank"
+            rel="noopener"
+            >meliesmontreuil.fr</a
+          >. Actualisation toutes les 5 minutes. Les horaires cliquables renvoient vers la
+          billetterie officielle.
+        </p>
+        <p id="last-update" class="last-update"></p>
+      </footer>
+    </main>
+
+    <script>
+
+(function () {
+  'use strict';
+  var WEEKS = [{"cinema":"Le Méliès — Montreuil","source":"https://meliesmontreuil.fr/FR/43/horaires-cinema-le-melies-montreuil.html","weekStart":"2026-12-23","weekEnd":"2026-12-29","days":[{"date":"2026-12-23","dayName":"mercredi","dayNumber":23,"isToday":false},{"date":"2026-12-24","dayName":"jeudi","dayNumber":24,"isToday":false},{"date":"2026-12-25","dayName":"vendredi","dayNumber":25,"isToday":false},{"date":"2026-12-26","dayName":"samedi","dayNumber":26,"isToday":false},{"date":"2026-12-27","dayName":"dimanche","dayNumber":27,"isToday":false},{"date":"2026-12-28","dayName":"lundi","dayNumber":28,"isToday":false},{"date":"2026-12-29","dayName":"mardi","dayNumber":29,"isToday":true}],"legends":[{"code":"VOST","label":"Sous Titrée"},{"code":"VF","label":"Version Française"},{"code":"VI","label":"Audiodescription via Twavox"}],"films":[{"id":"3959","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M3959/the-baltimorons-noel-a-baltimore.html","title":"THE BALTIMORONS NOEL A BALTIMORE","poster":"https://cinemedia.cine.digital/medias/1/2d/2d4b8640-cdc7-49f0-b353-8f41ffc4337d.jpeg","genre":"Comédie","duration":"01h41","audience":"TOUT PUBLIC","director":"Jay Dyplass","preview":true,"showtimes":[{"date":"2026-12-29","time":"18h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3959?showId=82694"}],"synopsis":"Le veille de Noël, Cliff, humoriste qui se relève doucement d’une grosse dépression, se casse une dent. Il se rend chez Didi, dentiste de garde et fraîchement divorcée. Par un concours de circonstances, leur rencontre se transforme en odyssée urbaine dans les rues glacées de Baltimore. Entre rencontres improbables et aveux désarmants, Didi et Cliff font durer leur virée jusqu’au bout de la nuit.","releaseDate":"30/12/2026"},{"id":"4034","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M4034/une-famille-de-singapour.html","title":"UNE FAMILLE DE SINGAPOUR","poster":"https://cinemedia.cine.digital/medias/1/a8/a8324f34-5555-446a-8e4c-b367dc7ec836.jpeg","genre":"Drame","duration":"02h38","audience":"TOUT PUBLIC","director":"Anthony Chen","preview":false,"showtimes":[{"date":"2026-12-29","time":"17h40","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4034?showId=82721"}],"synopsis":"Singapour, aujourd’hui. Junyang, 21 ans, est amoureux d’une jeune fille timide et rêve sa vie sans accomplir grand-chose. Son père, un veuf qui travaille dur pour les faire vivre, courtise une femme exubérante. Ensemble, les deux générations devront cohabiter et réinventer une famille.","releaseDate":"23/12/2026"},{"id":"4055","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M4055/le-proces.html","title":"LE PROCES","poster":"https://cinemedia.cine.digital/medias/1/0b/0b9aa525-fe9c-4121-9279-9bbdb40db636.jpeg","genre":"Drame","duration":"02h02","audience":"TOUT PUBLIC","director":"Kai Stänicke","preview":false,"showtimes":[{"date":"2026-12-29","time":"20h45","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4055?showId=82722"}],"synopsis":"Après 14 ans, Hein revient dans son village insulaire, mais la communauté ne le reconnaît pas et exige un procès pour prouver son identité.","releaseDate":"23/12/2026"},{"id":"3855","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M3855/dune-troisieme-partie.html","title":"DUNE TROISIEME PARTIE","poster":"https://cinemedia.cine.digital/medias/1/84/84bb9593-cd7e-442c-8531-a8483261a6a3.jpeg","genre":"Action, Aventure, Science fiction","duration":"02h20","audience":"TOUT PUBLIC","director":"Denis Villeneuve","preview":false,"showtimes":[{"date":"2026-12-29","time":"17h15","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3855?showId=82707"}],"synopsis":"Troisième volet de Dune inspiré du roman Le Messie de Dune.","releaseDate":"16/12/2026"},{"id":"3854","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M3854/avengers-doomsday.html","title":"AVENGERS DOOMSDAY","poster":"https://cinemedia.cine.digital/medias/1/a7/a740ae95-bb8a-493b-a43f-0e9b82436c10.jpeg","genre":"Action, Aventure, Science-fiction","duration":"02h45","audience":"TOUT PUBLIC","director":"Joe Russo, Anthony Russo","preview":false,"showtimes":[{"date":"2026-12-29","time":"16h50","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3854?showId=83734"},{"date":"2026-12-29","time":"20h15","version":"VF VI","bookingUrl":"https://montreuillemelies.cine.boutique/media/3854?showId=83735"}],"synopsis":"Dans ce nouveau chapitre de la saga Avengers, les héros emblématiques venus de différents univers sont réunis face à une menace existentielle sans précédent.","releaseDate":"16/12/2026"},{"id":"3866","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M3866/la-bola-negra.html","title":"LA BOLA NEGRA","poster":"https://meliesmontreuil.fr/public/films/affiches/441_588/cds1p3866deebd.jpg","genre":"Drame","duration":"02h40","audience":"TOUT PUBLIC","director":"Javier Calvo, Javier Ambrossi","preview":false,"showtimes":[{"date":"2026-12-29","time":"20h15","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3866?showId=82717"}],"synopsis":"Espagne 1932, 1937, 2017. Trois hommes. Trois époques. Un même fil invisible de désir, de douleur et d'héritage. LA BOLA NEGRA traverse le temps pour révéler ce qui les unit.","releaseDate":"16/12/2026"},{"id":"3870","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M3870/je-vois-des-immeubles-tomber-comme-la-foudre.html","title":"JE VOIS DES IMMEUBLES TOMBER COMME LA FOUDRE","poster":"https://cinemedia.cine.digital/medias/1/75/7559e300-3b31-40cd-9900-04e4140dd9d1.jpeg","genre":"Drame","duration":"01h49","audience":"TOUT PUBLIC","director":"Clio Barnard","preview":false,"showtimes":[{"date":"2026-12-29","time":"20h30","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3870?showId=82723"}],"synopsis":"Cinq amis. Cinq vies. D'innombrables espoirs. Patrick, Shiv, Rian, Oli et Conor ont grandi à Birmingham. Ils jouaient ensemble, séchaient les cours ensemble et rêvaient ensemble du futur. Aujourd'hui, ils ont trente ans et sont rattrapés par le quotidien. Seul Rian a quitté la ville et fait fortune à Londres. Quand il revient s’installer à Birmingham, les secrets enfouis refont surface.","releaseDate":"16/12/2026"},{"id":"3879","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M3879/asterix-le-royaume-de-nubie.html","title":"ASTERIX LE ROYAUME DE NUBIE","poster":"https://cinemedia.cine.digital/medias/1/c1/c1eafc01-682a-47b6-9260-4401ec731afc.jpeg","genre":"Animation, Aventure, Comédie, Famille","duration":"01h26","audience":"TOUT PUBLIC","director":"Alexandre Heboyan","preview":false,"showtimes":[{"date":"2026-12-29","time":"16h00","version":"VF VI","bookingUrl":"https://montreuillemelies.cine.boutique/media/3879?showId=82702"}],"synopsis":"A PARTIR DE 6 ANS Un village d’irréductibles Gaulois résiste encore et toujours à l’envahisseur&hellip; Mais pour combien de temps encore ? Un élixir de jouvence accidentellement versé dans la potion magique a transformé tout le village en enfants ! Une seule solution pour Astérix et Obélix : voyager loin, très loin&hellip; Jusqu’au Royaume de Nubie, o&ugrave; se trouve l’antidote qui sauvera le village !","releaseDate":"02/12/2026"},{"id":"3931","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M3931/operation-tramway.html","title":"OPERATION TRAMWAY","poster":"https://cinemedia.cine.digital/medias/1/bb/bbfacf10-2246-4ae8-b66b-63747290d6fc.jpeg","genre":"Documentaire","duration":"01h22","audience":"TOUT PUBLIC","director":"Mehdi Benallal","preview":false,"showtimes":[{"date":"2026-12-29","time":"18h00","version":"VF","bookingUrl":"https://montreuillemelies.cine.boutique/media/3931?showId=82851"}],"synopsis":"« L’Antenne est à nous » est une émission de télévision locale financée par le Département de Seine-Saint-Denis et diffusée entre 1986 et 1994. Dans ces mêmes années, une ligne de tramway est implantée dans le département, cinquante ans après la disparition de ce mode de transport en Île-de-France. Pour leurs reportages, les journalistes de « L’Antenne est à nous » ont documenté ce retour. Le film se compose de rushes de l’émission, retrouvés aux Archives Départementales.","releaseDate":"02/12/2026"},{"id":"3944","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M3944/hunger-games-lever-de-soleil-sur-la-moisson.html","title":"HUNGER GAMES LEVER DE SOLEIL SUR LA MOISSON","poster":"https://cinemedia.cine.digital/medias/1/08/081932d8-6b5c-479e-a294-850dbb30559e.jpeg","genre":"Action, Aventure","duration":"02h38","audience":"","director":"Francis Lawrence","preview":false,"showtimes":[{"date":"2026-12-29","time":"17h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3944?showId=82696"}],"synopsis":"Alors que le jour se lève sur les 50e Hunger Games annuels, la peur s'empare des districts de Panem. Cette année, en l'honneur du Quarter Quell, deux fois plus de tributs seront tirés au sort. Dans le District 12, Haymitch Abernathy essaie de ne pas trop penser à ses chances. Tout ce qui lui importe est d'être avec la fille qu'il aime. Mais lorsque qu'il est appelé, tous ses rêves s'effondrent. Il est arraché à sa famille et à son amour, transporté au Capitole avec les trois autres tributs du District 12 : une jeune amie qui est presque une sœur pour lui, un parieur compulsif, et la fille la plus prétentieuse de la ville. Alors que les Jeux commencent, Haymitch comprend qu'il a été piégé pour échouer. Mais il est prêt à se battre... et faire en sorte que ce combat résonne bien au-delà de l'arène.","releaseDate":"18/11/2026"},{"id":"3784","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M3784/le-mystere-lucy-lost.html","title":"LE MYSTERE LUCY LOST","poster":"https://cinemedia.cine.digital/medias/1/70/702437b2-2227-45ff-ae41-2bec73e7d69d.jpeg","genre":"Animation, Aventure, Famille","duration":"01h29","audience":"TOUT PUBLIC","director":"Olivier Clert","preview":false,"showtimes":[{"date":"2026-12-29","time":"15h45","version":"VF VI","bookingUrl":"https://montreuillemelies.cine.boutique/media/3784?showId=82718"}],"synopsis":"A PARTIR DE 8 ANS Lucy vit avec sa famille dans un village sur une petite île isolée. Ses dons extraordinaires suscitent le rejet des habitants. Lorsqu'elle rencontre Milly - une petite fille qu'elle seule peut voir - Lucy embarque dans une grande aventure pour percer le secret de ses mystérieux pouvoirs.","releaseDate":"28/10/2026"},{"id":"3831","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M3831/route-algericaine.html","title":"ROUTE ALGERICAINE","poster":"https://cinemedia.cine.digital/medias/1/8c/8cdc0ef5-3c98-4c07-95d9-6d482115fd02.jpeg","genre":"Drame, Thriller","duration":"01h48","audience":"TOUT PUBLIC","director":"Rabah Ameur-Zaïmeche","preview":false,"showtimes":[{"date":"2026-12-29","time":"20h45","version":"VF VI","bookingUrl":"https://montreuillemelies.cine.boutique/media/3831?showId=82719"}],"synopsis":"Slimane, un vieux routier fatigué et malade, et Sma&iuml;n, son rippeur, ont pour mission de convoyer une cargaison au fin fond du Sahara algérien. En route, ils se font violemment agresser et dérober leur camion. Anna, une jeune chercheuse universitaire, et Sofiane, son compagnon de voyage, découvrent bientôt les deux hommes agonisants et leur portent secours...","releaseDate":"02/09/2026"},{"id":"3867","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M3867/carmen-l-oiseau-rebelle.html","title":"CARMEN L OISEAU REBELLE","poster":"https://cinemedia.cine.digital/medias/1/83/83d5009a-3e96-4bc9-8902-2d8a84084a2e.jpeg","genre":"Animation","duration":"01h30","audience":"TOUT PUBLIC","director":"Sébastien Laudenbach","preview":false,"showtimes":[{"date":"2026-12-29","time":"16h00","version":"VF VI","bookingUrl":"https://montreuillemelies.cine.boutique/media/3867?showId=82710"}],"synopsis":"A PARTIR DE 8 ANS Dans les ruelles de Séville, Salva, Belén et leur bande de gamins des rues vont affronter tous les dangers pour éloigner la menace qui plane sur Carmen, jeune femme libre et flamboyante. Le destin de Carmen, oiseau rebelle, est entre leurs mains","releaseDate":"27/05/2026"}],"fetchedAt":"2026-12-29T13:13:19.495Z"},{"cinema":"Le Méliès — Montreuil","source":"https://meliesmontreuil.fr/FR/43/horaires-cinema-le-melies-montreuil.html","weekStart":"2026-12-30","weekEnd":"2027-01-05","days":[{"date":"2026-12-30","dayName":"mercredi","dayNumber":30,"isToday":false},{"date":"2026-12-31","dayName":"jeudi","dayNumber":31,"isToday":false},{"date":"2027-01-01","dayName":"vendredi","dayNumber":1,"isToday":false},{"date":"2027-01-02","dayName":"samedi","dayNumber":2,"isToday":false},{"date":"2027-01-03","dayName":"dimanche","dayNumber":3,"isToday":false},{"date":"2027-01-04","dayName":"lundi","dayNumber":4,"isToday":false},{"date":"2027-01-05","dayName":"mardi","dayNumber":5,"isToday":false}],"legends":[{"code":"VOST","label":"Sous Titrée"},{"code":"VF","label":"Version Française"},{"code":"VI","label":"Audiodescription via Twavox"},{"code":"OCAP","label":"Sous titrage personnes sourdes et malentendantes"}],"films":[{"id":"3959","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M3959/the-baltimorons-noel-a-baltimore.html","title":"THE BALTIMORONS NOEL A BALTIMORE","poster":"https://cinemedia.cine.digital/medias/1/2d/2d4b8640-cdc7-49f0-b353-8f41ffc4337d.jpeg","genre":"Comédie","duration":"01h41","audience":"TOUT PUBLIC","director":"Jay Dyplass","preview":true,"showtimes":[{"date":"2026-12-30","time":"18h15","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3959?showId=82901"},{"date":"2026-12-31","time":"13h45","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3959?showId=82922"},{"date":"2027-01-01","time":"16h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3959?showId=82944"},{"date":"2027-01-02","time":"13h30","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3959?showId=82964"},{"date":"2027-01-03","time":"11h10","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3959?showId=82992"},{"date":"2027-01-04","time":"18h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3959?showId=82872"},{"date":"2027-01-05","time":"18h15","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3959?showId=83026"}],"synopsis":"Le veille de Noël, Cliff, humoriste qui se relève doucement d’une grosse dépression, se casse une dent. Il se rend chez Didi, dentiste de garde et fraîchement divorcée. Par un concours de circonstances, leur rencontre se transforme en odyssée urbaine dans les rues glacées de Baltimore. Entre rencontres improbables et aveux désarmants, Didi et Cliff font durer leur virée jusqu’au bout de la nuit.","releaseDate":"30/12/2026"},{"id":"4065","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M4065/you-can-see-everything.html","title":"YOU CAN SEE EVERYTHING","poster":"https://cinemedia.cine.digital/medias/1/0c/0c12017a-9337-41a6-aa09-e0d9bf9ef543.jpeg","genre":"Documentaire","duration":"02h54","audience":"TOUT PUBLIC","director":"Nathan Fielder, Lance Oppenheim","preview":false,"showtimes":[{"date":"2026-12-30","time":"17h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4065?showId=82858"},{"date":"2026-12-31","time":"17h15","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4065?showId=82918"},{"date":"2027-01-01","time":"17h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4065?showId=82940"},{"date":"2027-01-02","time":"20h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4065?showId=82975"},{"date":"2027-01-03","time":"17h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4065?showId=83010"},{"date":"2027-01-04","time":"20h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4065?showId=82871"},{"date":"2027-01-05","time":"20h15","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4065?showId=82895"}],"synopsis":"Trente-quatre jours avant son incarcération, Elizabeth Holmes, ancienne figure de la Silicon Valley et fondatrice déchue de Theranos, condamnée à plus de onze ans de prison pour avoir escroqué ses investisseurs, invite une équipe à filmer son quotidien.Mais ce qui devait être le portrait intime d’une figure aussi énigmatique que controversée se transforme en une odyssée vertigineuse de trois ans, où les frontières entre vérité, illusion et manipulation se brouillent dangereusement.","releaseDate":"30/12/2026"},{"id":"3967","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M3967/les-coeurs-affames.html","title":"LES COEURS AFFAMES","poster":"https://meliesmontreuil.fr/public/films/affiches/441_588/cds1p3967f600a.jpg","genre":"Comédie, Romance","duration":"01h43","audience":"TOUT PUBLIC","director":"Nanni Moretti","preview":false,"showtimes":[{"date":"2026-12-30","time":"13h45","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3967?showId=82859"},{"date":"2026-12-31","time":"11h10","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3967?showId=82954"},{"date":"2027-01-01","time":"13h30","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3967?showId=82931"},{"date":"2027-01-02","time":"11h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3967?showId=82963"},{"date":"2027-01-03","time":"11h10","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3967?showId=83024"},{"date":"2027-01-04","time":"17h45","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3967?showId=82867"},{"date":"2027-01-05","time":"16h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3967?showId=82891"}],"synopsis":"En plein match de tennis, Matteo voit surgir une inconnue en robe de mariée. Elle échange quelques balles avec lui, puis disparait aussi soudainement qu’elle est apparue. Matteo n’arrive pas à oublier cette brève et improbable rencontre. Pendant sept ans, leurs vies suivent des trajectoires parallèles. Ils se frôlent, se croisent mais leurs c&oelig;urs affamés ne sont pas apaisés. Jusqu’au jour o&ugrave; le destin les réunit à nouveau&hellip;","releaseDate":"30/12/2026"},{"id":"4064","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M4064/un-monde-entre-nous.html","title":"UN MONDE ENTRE NOUS","poster":"https://cinemedia.cine.digital/medias/1/88/88a2740c-cfe6-4a83-8e9f-98fe6d37f4f9.jpeg","genre":"Animation","duration":"01h57","audience":"TOUT PUBLIC","director":"Kohei Kadowaki","preview":false,"showtimes":[{"date":"2026-12-30","time":"14h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4064?showId=82899"},{"date":"2026-12-31","time":"11h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4064?showId=82951"},{"date":"2027-01-01","time":"17h45","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4064?showId=82950"},{"date":"2027-01-02","time":"11h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4064?showId=82971"},{"date":"2027-01-03","time":"13h30","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4064?showId=82998"},{"date":"2027-01-04","time":"20h45","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4064?showId=82873"},{"date":"2027-01-05","time":"20h30","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4064?showId=82897"}],"synopsis":"Tsubasa et Gyotaro, deux jeunes garçons de huit ans, deviennent inséparables. Isolés dans leur petit monde, ils partagent des moments inoubliables. Mais en grandissant, leur relation bascule, jusqu'à un incident qui les sépare brutalement. Sur plus de vingt-cinq ans, le récit délicat et poignant d'une amitié dont l'écho traverse les années.","releaseDate":"30/12/2026"},{"id":"4035","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M4035/9-temples-vers-le-ciel.html","title":"9 TEMPLES VERS LE CIEL","poster":"https://cinemedia.cine.digital/medias/1/ee/ee2731f3-d417-4e03-a9ef-cafbaa38677b.jpeg","genre":"Road movie","duration":"02h20","audience":"TOUT PUBLIC","director":"Sompot Chidgasornpongse","preview":false,"showtimes":[{"date":"2026-12-30","time":"20h30","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4035?showId=82906"},{"date":"2026-12-31","time":"17h55","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4035?showId=82926"},{"date":"2027-01-01","time":"20h45","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4035?showId=82948"},{"date":"2027-01-02","time":"18h05","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4035?showId=82979"},{"date":"2027-01-03","time":"18h15","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4035?showId=83009"},{"date":"2027-01-04","time":"20h45","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4035?showId=82874"},{"date":"2027-01-05","time":"17h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4035?showId=83022"}],"synopsis":"Un fils, une mère, leur famille et 9 temples. Le temps d’une journée, un pèlerinage qui raconte le cycle des saisons de la vie.","releaseDate":"30/12/2026"},{"id":"4034","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M4034/une-famille-de-singapour.html","title":"UNE FAMILLE DE SINGAPOUR","poster":"https://cinemedia.cine.digital/medias/1/a8/a8324f34-5555-446a-8e4c-b367dc7ec836.jpeg","genre":"Drame","duration":"02h38","audience":"TOUT PUBLIC","director":"Anthony Chen","preview":false,"showtimes":[{"date":"2026-12-30","time":"18h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4034?showId=82905"},{"date":"2026-12-31","time":"17h40","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4034?showId=82921"},{"date":"2027-01-01","time":"20h15","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4034?showId=82943"},{"date":"2027-01-02","time":"11h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4034?showId=82985"},{"date":"2027-01-03","time":"13h30","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4034?showId=83014"},{"date":"2027-01-04","time":"17h45","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4034?showId=82875"},{"date":"2027-01-05","time":"20h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4034?showId=83027"}],"synopsis":"Singapour, aujourd’hui. Junyang, 21 ans, est amoureux d’une jeune fille timide et rêve sa vie sans accomplir grand-chose. Son père, un veuf qui travaille dur pour les faire vivre, courtise une femme exubérante. Ensemble, les deux générations devront cohabiter et réinventer une famille.","releaseDate":"23/12/2026"},{"id":"4055","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M4055/le-proces.html","title":"LE PROCES","poster":"https://cinemedia.cine.digital/medias/1/0b/0b9aa525-fe9c-4121-9279-9bbdb40db636.jpeg","genre":"Drame","duration":"02h02","audience":"TOUT PUBLIC","director":"Kai Stänicke","preview":false,"showtimes":[{"date":"2026-12-30","time":"13h30","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4055?showId=82904"},{"date":"2026-12-31","time":"11h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4055?showId=82907"},{"date":"2027-01-01","time":"18h05","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4055?showId=82929"},{"date":"2027-01-02","time":"20h45","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4055?showId=83837"},{"date":"2027-01-03","time":"11h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4055?showId=83028"},{"date":"2027-01-04","time":"18h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4055?showId=82876"},{"date":"2027-01-05","time":"15h50","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4055?showId=82898"}],"synopsis":"Après 14 ans, Hein revient dans son village insulaire, mais la communauté ne le reconnaît pas et exige un procès pour prouver son identité.","releaseDate":"23/12/2026"},{"id":"3855","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M3855/dune-troisieme-partie.html","title":"DUNE TROISIEME PARTIE","poster":"https://cinemedia.cine.digital/medias/1/84/84bb9593-cd7e-442c-8531-a8483261a6a3.jpeg","genre":"Action, Aventure, Science fiction","duration":"02h20","audience":"TOUT PUBLIC","director":"Denis Villeneuve","preview":false,"showtimes":[{"date":"2026-12-30","time":"14h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3855?showId=82855"},{"date":"2026-12-31","time":"14h00","version":"VF VI","bookingUrl":"https://montreuillemelies.cine.boutique/media/3855?showId=82912"},{"date":"2026-12-31","time":"17h30","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3855?showId=82919"},{"date":"2027-01-01","time":"14h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3855?showId=82934"},{"date":"2027-01-02","time":"13h30","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3855?showId=82969"},{"date":"2027-01-03","time":"14h00","version":"VF VI","bookingUrl":"https://montreuillemelies.cine.boutique/media/3855?showId=82997"},{"date":"2027-01-03","time":"17h15","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3855?showId=83006"},{"date":"2027-01-04","time":"17h30","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3855?showId=82175"},{"date":"2027-01-05","time":"17h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3855?showId=82880"}],"synopsis":"Troisième volet de Dune inspiré du roman Le Messie de Dune.","releaseDate":"16/12/2026"},{"id":"3854","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M3854/avengers-doomsday.html","title":"AVENGERS DOOMSDAY","poster":"https://cinemedia.cine.digital/medias/1/a7/a740ae95-bb8a-493b-a43f-0e9b82436c10.jpeg","genre":"Action, Aventure, Science-fiction","duration":"02h45","audience":"TOUT PUBLIC","director":"Joe Russo, Anthony Russo","preview":false,"showtimes":[{"date":"2026-12-30","time":"13h45","version":"VF VI","bookingUrl":"https://montreuillemelies.cine.boutique/media/3854?showId=83736"},{"date":"2026-12-30","time":"17h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3854?showId=83737"},{"date":"2026-12-31","time":"14h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3854?showId=83739"},{"date":"2026-12-31","time":"17h15","version":"VF VI","bookingUrl":"https://montreuillemelies.cine.boutique/media/3854?showId=83740"},{"date":"2027-01-01","time":"13h45","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3854?showId=83741"},{"date":"2027-01-02","time":"13h45","version":"VF VI","bookingUrl":"https://montreuillemelies.cine.boutique/media/3854?showId=83744"},{"date":"2027-01-02","time":"17h00","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3854?showId=83745"},{"date":"2027-01-03","time":"13h45","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3854?showId=83747"},{"date":"2027-01-04","time":"17h45","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3854?showId=83750"},{"date":"2027-01-05","time":"13h45","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3854?showId=83755"},{"date":"2027-01-05","time":"20h15","version":"VF VI","bookingUrl":"https://montreuillemelies.cine.boutique/media/3854?showId=83752"}],"synopsis":"Dans ce nouveau chapitre de la saga Avengers, les héros emblématiques venus de différents univers sont réunis face à une menace existentielle sans précédent.","releaseDate":"16/12/2026"},{"id":"3866","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M3866/la-bola-negra.html","title":"LA BOLA NEGRA","poster":"https://meliesmontreuil.fr/public/films/affiches/441_588/cds1p3866deebd.jpg","genre":"Drame","duration":"02h40","audience":"TOUT PUBLIC","director":"Javier Calvo, Javier Ambrossi","preview":false,"showtimes":[{"date":"2026-12-30","time":"17h45","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3866?showId=82865"},{"date":"2026-12-31","time":"17h30","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3866?showId=82924"},{"date":"2027-01-01","time":"13h30","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3866?showId=82956"},{"date":"2027-01-02","time":"16h45","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3866?showId=82976"},{"date":"2027-01-03","time":"13h30","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3866?showId=83011"},{"date":"2027-01-04","time":"20h25","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3866?showId=82870"},{"date":"2027-01-05","time":"13h45","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/3866?showId=82884"}],"synopsis":"Espagne 1932, 1937, 2017. Trois hommes. Trois époques. Un même fil invisible de désir, de douleur et d'héritage. LA BOLA NEGRA traverse le temps pour révéler ce qui les unit.","releaseDate":"16/12/2026"},{"id":"4022","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M4022/le-chat-chapeaute.html","title":"LE CHAT CHAPEAUTE","poster":"https://cinemedia.cine.digital/medias/1/99/9959e045-8369-438c-a110-d8e90b1c46b9.jpeg","genre":"Animation, Aventure, Comédie","duration":"01h45","audience":"TOUT PUBLIC","director":"Alessandro Carloni","preview":false,"showtimes":[{"date":"2026-12-30","time":"15h30","version":"VF","bookingUrl":"https://montreuillemelies.cine.boutique/media/4022?showId=82864"},{"date":"2026-12-31","time":"11h10","version":"VF","bookingUrl":"https://montreuillemelies.cine.boutique/media/4022?showId=82910"},{"date":"2027-01-01","time":"13h45","version":"VF","bookingUrl":"https://montreuillemelies.cine.boutique/media/4022?showId=82932"},{"date":"2027-01-02","time":"14h00","version":"VF","bookingUrl":"https://montreuillemelies.cine.boutique/media/4022?showId=82958"},{"date":"2027-01-03","time":"13h45","version":"VF","bookingUrl":"https://montreuillemelies.cine.boutique/media/4022?showId=82994"}],"synopsis":"A PARTIR DE 6 ANS Le Chat se voit confier sa mission la plus difficile jusqu'à présent... aider deux frères et s&oelig;urs qui ont du mal à s'installer dans une nouvelle ville.","releaseDate":"09/12/2026"},{"id":"3879","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M3879/asterix-le-royaume-de-nubie.html","title":"ASTERIX LE ROYAUME DE NUBIE","poster":"https://cinemedia.cine.digital/medias/1/c1/c1eafc01-682a-47b6-9260-4401ec731afc.jpeg","genre":"Animation, Aventure, Comédie, Famille","duration":"01h26","audience":"TOUT PUBLIC","director":"Alexandre Heboyan","preview":false,"showtimes":[{"date":"2026-12-30","time":"13h30","version":"VF VI","bookingUrl":"https://montreuillemelies.cine.boutique/media/3879?showId=82863"},{"date":"2026-12-31","time":"11h10","version":"VF VI","bookingUrl":"https://montreuillemelies.cine.boutique/media/3879?showId=82911"},{"date":"2026-12-31","time":"15h25","version":"VF VI OCAP","bookingUrl":"https://montreuillemelies.cine.boutique/media/3879?showId=82914"},{"date":"2027-01-01","time":"13h45","version":"VF VI","bookingUrl":"https://montreuillemelies.cine.boutique/media/3879?showId=82936"},{"date":"2027-01-02","time":"11h10","version":"VF VI OCAP","bookingUrl":"https://montreuillemelies.cine.boutique/media/3879?showId=82961"},{"date":"2027-01-02","time":"16h15","version":"VF VI","bookingUrl":"https://montreuillemelies.cine.boutique/media/3879?showId=82970"},{"date":"2027-01-03","time":"11h10","version":"VF VI","bookingUrl":"https://montreuillemelies.cine.boutique/media/3879?showId=82991"}],"synopsis":"A PARTIR DE 6 ANS Un village d’irréductibles Gaulois résiste encore et toujours à l’envahisseur&hellip; Mais pour combien de temps encore ? Un élixir de jouvence accidentellement versé dans la potion magique a transformé tout le village en enfants ! Une seule solution pour Astérix et Obélix : voyager loin, très loin&hellip; Jusqu’au Royaume de Nubie, o&ugrave; se trouve l’antidote qui sauvera le village !","releaseDate":"02/12/2026"},{"id":"3931","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M3931/operation-tramway.html","title":"OPERATION TRAMWAY","poster":"https://cinemedia.cine.digital/medias/1/bb/bbfacf10-2246-4ae8-b66b-63747290d6fc.jpeg","genre":"Documentaire","duration":"01h22","audience":"TOUT PUBLIC","director":"Mehdi Benallal","preview":false,"showtimes":[{"date":"2026-12-31","time":"15h50","version":"VF","bookingUrl":"https://montreuillemelies.cine.boutique/media/3931?showId=82955"}],"synopsis":"« L’Antenne est à nous » est une émission de télévision locale financée par le Département de Seine-Saint-Denis et diffusée entre 1986 et 1994. Dans ces mêmes années, une ligne de tramway est implantée dans le département, cinquante ans après la disparition de ce mode de transport en Île-de-France. Pour leurs reportages, les journalistes de « L’Antenne est à nous » ont documenté ce retour. Le film se compose de rushes de l’émission, retrouvés aux Archives Départementales.","releaseDate":"02/12/2026"},{"id":"3784","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M3784/le-mystere-lucy-lost.html","title":"LE MYSTERE LUCY LOST","poster":"https://cinemedia.cine.digital/medias/1/70/702437b2-2227-45ff-ae41-2bec73e7d69d.jpeg","genre":"Animation, Aventure, Famille","duration":"01h29","audience":"TOUT PUBLIC","director":"Olivier Clert","preview":false,"showtimes":[{"date":"2026-12-31","time":"13h30","version":"VF VI","bookingUrl":"https://montreuillemelies.cine.boutique/media/3784?showId=82952"},{"date":"2027-01-02","time":"11h10","version":"VF VI","bookingUrl":"https://montreuillemelies.cine.boutique/media/3784?showId=82965"}],"synopsis":"A PARTIR DE 8 ANS Lucy vit avec sa famille dans un village sur une petite île isolée. Ses dons extraordinaires suscitent le rejet des habitants. Lorsqu'elle rencontre Milly - une petite fille qu'elle seule peut voir - Lucy embarque dans une grande aventure pour percer le secret de ses mystérieux pouvoirs.","releaseDate":"28/10/2026"},{"id":"3867","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M3867/carmen-l-oiseau-rebelle.html","title":"CARMEN L OISEAU REBELLE","poster":"https://cinemedia.cine.digital/medias/1/83/83d5009a-3e96-4bc9-8902-2d8a84084a2e.jpeg","genre":"Animation","duration":"01h30","audience":"TOUT PUBLIC","director":"Sébastien Laudenbach","preview":false,"showtimes":[{"date":"2026-12-30","time":"16h00","version":"VF","bookingUrl":"https://montreuillemelies.cine.boutique/media/3867?showId=82903"},{"date":"2026-12-31","time":"13h30","version":"VF","bookingUrl":"https://montreuillemelies.cine.boutique/media/3867?showId=82916"},{"date":"2027-01-01","time":"15h45","version":"VF","bookingUrl":"https://montreuillemelies.cine.boutique/media/3867?showId=83803"},{"date":"2027-01-02","time":"15h35","version":"VF","bookingUrl":"https://montreuillemelies.cine.boutique/media/3867?showId=82968"},{"date":"2027-01-03","time":"16h30","version":"VF","bookingUrl":"https://montreuillemelies.cine.boutique/media/3867?showId=83025"}],"synopsis":"A PARTIR DE 8 ANS Dans les ruelles de Séville, Salva, Belén et leur bande de gamins des rues vont affronter tous les dangers pour éloigner la menace qui plane sur Carmen, jeune femme libre et flamboyante. Le destin de Carmen, oiseau rebelle, est entre leurs mains","releaseDate":"27/05/2026"},{"id":"3790","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M3790/si-tu-tends-l-oreille.html","title":"SI TU TENDS L OREILLE","poster":"https://cinemedia.cine.digital/medias/1/08/080d48e9-310c-48be-a3a0-52158bfc840c.jpeg","genre":"Animation, Drame, Romance","duration":"01h58","audience":"TOUT PUBLIC","director":"Yoshifumi Kondo","preview":false,"showtimes":[{"date":"2026-12-31","time":"11h00","version":"VF","bookingUrl":"https://montreuillemelies.cine.boutique/media/3790?showId=82953"},{"date":"2027-01-03","time":"11h00","version":"VF","bookingUrl":"https://montreuillemelies.cine.boutique/media/3790?showId=83029"}],"synopsis":"A PARTIR DE 7 ANS Shizuku Tsukichima, une collégienne de 14 ans, est une jeune fille rêveuse qui adore les romans et les contes. Elle emprunte souvent des livres à sa bibliothèque. Mais un jour, sur les fiches d’emprunt des romans, elle remarque qu’un mystérieux Seiji Amasawa lit exactement les mêmes ouvrages avant elle. Shizuku décide alors d’en savoir plus sur cet inconnu et fait par hasard la connaissance d’un jeune garçon qu’elle trouve tout d’abord très exaspérant&hellip; Quelle n’est pas surprise lorsqu’elle découvre qu’il s’agit de Seiji Amasawa...","releaseDate":"20/01/2023"},{"id":"461","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M461/pat-et-mat-demenagent.html","title":"PAT ET MAT DEMENAGENT","poster":"https://estensemble.cineoffice.fr/img/44/4499d5aa-0b40-4be3-874c-74535efa2485.jpg","genre":"Animation","duration":"00h40","audience":"TOUT PUBLIC","director":"marek benes","preview":false,"showtimes":[{"date":"2026-12-30","time":"16h00","version":"MUET","bookingUrl":"https://montreuillemelies.cine.boutique/media/461?showId=82861"},{"date":"2026-12-31","time":"15h55","version":"MUET","bookingUrl":"https://montreuillemelies.cine.boutique/media/461?showId=82913"},{"date":"2027-01-01","time":"16h35","version":"MUET","bookingUrl":"https://montreuillemelies.cine.boutique/media/461?showId=82935"},{"date":"2027-01-02","time":"15h55","version":"MUET","bookingUrl":"https://montreuillemelies.cine.boutique/media/461?showId=82973"},{"date":"2027-01-03","time":"15h55","version":"MUET","bookingUrl":"https://montreuillemelies.cine.boutique/media/461?showId=83002"}],"synopsis":"A VOIR DES 3 ANS Pat et Mat ont posé leurs cartons dans une toute nouvelle maison. Les deux inséparables bricoleurs ont des idées à la pelle pour améliorer leur quotidien. Mais leur nouveau terrain de jeux va-t-il résister à leurs expériences farfelues ? LE MIEL ET LES ABEILLES : Pat et Mat prennent paisiblement leur petit-déjeuner dans leur nouveau jardin. Alors qu'ils se régalent avec leurs tartines de miel, un essaim d'abeilles vient perturber leur tranquillité ! DRONE DE CHEMINEE : La maison de Mat est envahie par une épaisse fumée noire à cause de sa cheminée ! Comme il est difficile d'y accéder pour la déboucher, Pat apporte son drone pour un ramonage téléguidé. TOURNEZ MANEGE : Rien de tel qu'un peu d'exercice dans son jardin ! Mais pat n'est pas très habile avec son accessoire de fitness : il perd sans cesse l'équilibre. Nos deux compères vont donc chercher à rendre l'activité plus facile... LA TONDEUSE : De bon matin, Mat tond sa pelouse. Par mégarde, il coupe le c&acirc;ble d'alimentation en deux. Mais Pat a une idée \"lumineuse\" pour la réparer... LA PETITE TAUPE : Le jardin de Pat et Mat est dévasté par une taupe. Rapidement, la question se pose de savoir qui, de Pat et Mat ou la taupe, va faire le plus de dég&acirc;ts...","releaseDate":"28/03/2018"},{"id":"4066","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M4066/demain-est-un-autre-jour.html","title":"DEMAIN EST UN AUTRE JOUR","poster":"https://cinemedia.cine.digital/medias/1/ef/ef5a8ae4-72d7-40a2-acaa-33924de2e423.jpeg","genre":"Drame","duration":"01h26","audience":"TOUT PUBLIC","director":"Douglas Sirk","preview":false,"showtimes":[{"date":"2027-01-02","time":"11h10","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4066?showId=83021"},{"date":"2027-01-03","time":"18h30","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4066?showId=83016"},{"date":"2027-01-05","time":"13h45","version":"VOST FR","bookingUrl":"https://montreuillemelies.cine.boutique/media/4066?showId=83808"}],"synopsis":"Le riche propriétaire d'une fabrique de jouets retrouve son amour de jeunesse et cette rencontre remet en question son mariage, sa vie familiale et toute son existence bourgeoise.","releaseDate":"19/03/1997"},{"id":"1366","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M1366/casper.html","title":"CASPER","poster":"https://cinemedia.cine.digital/medias/1/02/02cb23fd-03fd-410e-b7c2-7e33cd1fa8b7.jpeg","genre":"Animation","duration":"01h41","audience":"TOUT PUBLIC","director":"Brad Silberling","preview":false,"showtimes":[{"date":"2027-01-02","time":"13h45","version":"VF","bookingUrl":"https://montreuillemelies.cine.boutique/media/1366?showId=83030"}],"synopsis":"A PARTIR DE 7 ANS Un tout jeune fantôme, Casper, ronge son frein et s'ennuie à mourir en compagnie de ses oncles dans le manoir de Whipstaff. Quand une petite fille et son père viennent s'installer dans la maison hantée, il pense pouvoir enfin s'amuser... Séance suivie d'un gouter offert: venez déguisés !","releaseDate":"23/08/1995"},{"id":"4057","url":"https://meliesmontreuil.fr/FR/fiche-film-cinema/M4057/les-amants-du-pont-neuf.html","title":"LES AMANTS DU PONT NEUF","poster":"https://cinemedia.cine.digital/medias/1/e7/e7ba29be-16d6-4562-9f3f-e320310cf666.jpeg","genre":"Comédie dramatique","duration":"02h07","audience":"TOUT PUBLIC","director":"Leos Carax","preview":false,"showtimes":[{"date":"2026-12-31","time":"15h25","version":"VF","bookingUrl":"https://montreuillemelies.cine.boutique/media/4057?showId=83019"},{"date":"2027-01-02","time":"15h35","version":"VF","bookingUrl":"https://montreuillemelies.cine.boutique/media/4057?showId=82987"},{"date":"2027-01-03","time":"11h00","version":"VF","bookingUrl":"https://montreuillemelies.cine.boutique/media/4057?showId=83018"}],"synopsis":"Alex vit sous le Pont-Neuf aux côtés de son ami Hans, qui lui fournit régulièrement les somnifères auxquels il est accoutumé. Une nuit, alors qu'il erre sur le boulevard Sébastopol, une voiture le heurte. Michèle, une jeune femme, est témoin de la scène. Quand il sort de l'hôpital de Nanterre, elle va le retrouver sous le Pont-Neuf. Elle fuit son premier amour, Julien. Si Alex est tout prêt à l'accueillir, Hans veut la chasser. Michèle, qui devient aveugle, tombe bientôt amoureuse d'Alex. Ensemble, tous deux s'amusent à Paris, assistant notamment aux célébrations du Bicentenaire de la Révolution, vivant de petits larcins. Une histoire d'amour fou tournée dans des décors grandioses. Le Pont-Neuf a dû être recréé prés de Montpellier.","releaseDate":"09/10/1991"}],"fetchedAt":"2026-12-29T13:13:27.404Z"}];
+  var BANNER = 'Aperçu statique de la version Node — données réelles intégrées le 29 décembre 2026 à 14:13. ' +
+    'Dans la version servie par node server.js, ces données sont rechargées toutes les 5 minutes.';
+
+  function weekStartFor(dateStr) {
+    var parts = dateStr.split('-').map(Number);
+    var day = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2])).getUTCDay();
+    var offset = (day - 3 + 7) % 7;
+    return new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] - offset)).toISOString().slice(0, 10);
+  }
+
+  function addDays(dateStr, n) {
+    var parts = dateStr.split('-').map(Number);
+    return new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + n)).toISOString().slice(0, 10);
+  }
+
+  function emptyWeek(dateStr) {
+    var start = weekStartFor(dateStr);
+    var days = [];
+    for (var i = 0; i < 7; i++) {
+      var date = addDays(start, i);
+      days.push({ date: date, dayName: '', dayNumber: Number(date.slice(8, 10)), isToday: false });
+    }
+    return {
+      cinema: WEEKS[0].cinema,
+      source: WEEKS[0].source,
+      weekStart: start,
+      weekEnd: addDays(start, 6),
+      days: days,
+      legends: WEEKS[0].legends,
+      films: [],
+      fetchedAt: WEEKS[0].fetchedAt,
+    };
+  }
+
+  window.fetch = function (url) {
+    var match = /date=(\d{4}-\d{2}-\d{2})/.exec(String(url));
+    var requested = match ? match[1] : WEEKS[0].weekStart;
+    var data = null;
+    for (var i = 0; i < WEEKS.length; i++) {
+      if (requested >= WEEKS[i].weekStart && requested <= WEEKS[i].weekEnd) data = WEEKS[i];
+    }
+    if (!data) data = emptyWeek(requested);
+    return Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve(data); } });
+  };
+
+  var banner = document.createElement('div');
+  banner.textContent = BANNER;
+  banner.setAttribute('style',
+    'background:#9a6b00;color:#fff;padding:10px 16px;font:14px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;text-align:center;');
+  document.body.appendChild(banner);
+})();
+
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+
+  var state = {
+    tab: 'day',
+    anchorDate: todayStr(),
+    selectedDay: todayStr(),
+    data: null,
+    loading: false,
+    lastFetch: 0,
+  };
+
+  var els = {
+    tabDay: document.getElementById('tab-day'),
+    tabWeek: document.getElementById('tab-week'),
+    prevWeek: document.getElementById('prev-week'),
+    nextWeek: document.getElementById('next-week'),
+    weekLabel: document.getElementById('week-label'),
+    refresh: document.getElementById('refresh'),
+    status: document.getElementById('status'),
+    dayPicker: document.getElementById('day-picker'),
+    content: document.getElementById('content'),
+    legend: document.getElementById('legend'),
+    lastUpdate: document.getElementById('last-update'),
+  };
+
+  function todayStr() {
+    return new Intl.DateTimeFormat('fr-CA', {
+      timeZone: 'Europe/Paris',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+  }
+
+  function addDays(dateStr, n) {
+    var parts = dateStr.split('-').map(Number);
+    return new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + n)).toISOString().slice(0, 10);
+  }
+
+  function h(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+  }
+
+  function capitalize(str) {
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }
+
+  function formatLongDate(dateStr) {
+    return new Intl.DateTimeFormat('fr-FR', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      timeZone: 'UTC',
+    }).format(new Date(dateStr + 'T12:00:00Z'));
+  }
+
+  function formatShortDay(dateStr) {
+    return new Intl.DateTimeFormat('fr-FR', { weekday: 'short', timeZone: 'UTC' }).format(
+      new Date(dateStr + 'T12:00:00Z')
+    );
+  }
+
+  function formatWeekLabel(weekStart, weekEnd) {
+    var start = new Date(weekStart + 'T12:00:00Z');
+    var end = new Date(weekEnd + 'T12:00:00Z');
+    var optsStart = { day: 'numeric', month: 'long', timeZone: 'UTC' };
+    var optsEnd = { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' };
+    return (
+      'Semaine du ' +
+      new Intl.DateTimeFormat('fr-FR', optsStart).format(start) +
+      ' au ' +
+      new Intl.DateTimeFormat('fr-FR', optsEnd).format(end)
+    );
+  }
+
+  function timeToMinutes(time) {
+    var match = /(\d{1,2})h(\d{2})/.exec(time);
+    return match ? Number(match[1]) * 60 + Number(match[2]) : 0;
+  }
+
+  function showtimesForDay(film, date) {
+    return film.showtimes.filter(function (st) {
+      return st.date === date;
+    });
+  }
+
+  function filmsForDay(data, date) {
+    return data.films
+      .filter(function (film) {
+        return showtimesForDay(film, date).length > 0;
+      })
+      .sort(function (a, b) {
+        var ta = Math.min.apply(null, showtimesForDay(a, date).map((st) => timeToMinutes(st.time)));
+        var tb = Math.min.apply(null, showtimesForDay(b, date).map((st) => timeToMinutes(st.time)));
+        return ta - tb || a.title.localeCompare(b.title);
+      });
+  }
+
+  function showStatus(message, isError) {
+    els.status.textContent = message;
+    els.status.className = 'status' + (isError ? ' error' : '');
+    els.status.hidden = false;
+  }
+
+  function hideStatus() {
+    els.status.hidden = true;
+  }
+
+  function setLoading(loading) {
+    state.loading = loading;
+    els.refresh.classList.toggle('loading', loading);
+    els.refresh.disabled = loading;
+  }
+
+  function load(options) {
+    var silent = options && options.silent;
+    if (state.loading) return;
+    setLoading(true);
+    if (!silent && !state.data) showStatus('Chargement du programme…', false);
+
+    fetch('/api/programme?date=' + encodeURIComponent(state.anchorDate), { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        state.data = data;
+        state.lastFetch = Date.now();
+        hideStatus();
+        render();
+      })
+      .catch(function () {
+        if (state.data) {
+          showStatus(
+            'Actualisation impossible pour le moment : les dernières données reçues restent affichées.',
+            true
+          );
+          render();
+        } else {
+          showStatus(
+            'Impossible de charger le programme. Vérifiez votre connexion puis réessayez.',
+            true
+          );
+        }
+      })
+      .finally(function () {
+        setLoading(false);
+      });
+  }
+
+  function buildPoster(film, className) {
+    var wrap = h('div', className === 'poster' ? 'poster-wrap' : 'thumb-wrap');
+    if (film.poster) {
+      var img = h('img', className);
+      img.src = film.poster;
+      img.alt = 'Affiche du film ' + film.title;
+      img.loading = 'lazy';
+      img.addEventListener('error', function () {
+        img.remove();
+        wrap.classList.add('no-poster');
+      });
+      wrap.appendChild(img);
+    } else {
+      wrap.classList.add('no-poster');
+    }
+    return wrap;
+  }
+
+  function buildChip(showtime) {
+    var chip = showtime.bookingUrl ? h('a', 'chip') : h('span', 'chip no-link');
+    if (showtime.bookingUrl) {
+      chip.href = showtime.bookingUrl;
+      chip.target = '_blank';
+      chip.rel = 'noopener';
+      chip.title = 'Réserver cette séance sur le site du Méliès';
+    }
+    chip.appendChild(h('span', 'chip-time', showtime.time));
+    if (showtime.version) chip.appendChild(h('span', 'chip-version', showtime.version));
+    chip.addEventListener('click', function (event) {
+      event.stopPropagation();
+    });
+    return chip;
+  }
+
+  function buildBadges(film) {
+    var badges = h('div', 'badges');
+    if (film.preview) badges.appendChild(h('span', 'badge preview', 'Avant-première'));
+    if (film.audience) badges.appendChild(h('span', 'badge', film.audience));
+    return badges;
+  }
+
+  function buildFilmLink(film) {
+    var link = h('a', 'film-link', 'Fiche du film sur meliesmontreuil.fr ↗');
+    link.href = film.url;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    return link;
+  }
+
+  function buildFilmCard(film, date) {
+    var card = h('article', 'film-card');
+    card.appendChild(buildPoster(film, 'poster'));
+
+    var body = h('div', 'film-body');
+    body.appendChild(h('h2', null, film.title));
+
+    var metaParts = [film.genre, film.duration].filter(Boolean);
+    if (film.director) metaParts.push('Réalisation : ' + film.director);
+    if (metaParts.length) body.appendChild(h('p', 'meta', metaParts.join(' • ')));
+
+    var badges = buildBadges(film);
+    if (badges.children.length) body.appendChild(badges);
+
+    if (film.synopsis) body.appendChild(h('p', 'synopsis', film.synopsis));
+
+    var showtimes = showtimesForDay(film, date);
+    if (showtimes.length) {
+      var chips = h('div', 'chips');
+      showtimes.forEach(function (st) {
+        chips.appendChild(buildChip(st));
+      });
+      body.appendChild(chips);
+    }
+
+    body.appendChild(buildFilmLink(film));
+    card.appendChild(body);
+    return card;
+  }
+
+  function buildWeekRow(film, date) {
+    var details = h('details', 'week-film');
+    var summary = h('summary', 'week-film-summary');
+
+    if (film.poster) {
+      var img = h('img', 'thumb');
+      img.src = film.poster;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.addEventListener('error', function () {
+        img.remove();
+      });
+      summary.appendChild(img);
+    }
+
+    var titleBox = h('div', 'week-film-title');
+    titleBox.appendChild(h('h3', null, film.title));
+    var metaParts = [film.genre, film.duration].filter(Boolean);
+    if (metaParts.length) titleBox.appendChild(h('p', 'meta', metaParts.join(' • ')));
+    summary.appendChild(titleBox);
+
+    var chips = h('div', 'chips');
+    showtimesForDay(film, date).forEach(function (st) {
+      chips.appendChild(buildChip(st));
+    });
+    summary.appendChild(chips);
+    details.appendChild(summary);
+
+    var body = h('div', 'week-film-body');
+    if (film.synopsis) body.appendChild(h('p', 'synopsis', film.synopsis));
+    if (film.director) body.appendChild(h('p', 'meta', 'Réalisation : ' + film.director));
+    body.appendChild(buildFilmLink(film));
+    details.appendChild(body);
+
+    return details;
+  }
+
+  function renderDayPicker() {
+    els.dayPicker.innerHTML = '';
+    if (state.tab !== 'day' || !state.data) {
+      els.dayPicker.hidden = true;
+      return;
+    }
+    els.dayPicker.hidden = false;
+
+    var weekDates = state.data.days.map(function (day) {
+      return day.date;
+    });
+    if (weekDates.indexOf(state.selectedDay) === -1) {
+      state.selectedDay = weekDates.indexOf(todayStr()) !== -1 ? todayStr() : weekDates[0];
+    }
+
+    state.data.days.forEach(function (day) {
+      var pill = h('button', 'day-pill');
+      pill.type = 'button';
+      if (day.date === state.selectedDay) pill.classList.add('active');
+      if (day.isToday) pill.classList.add('today');
+      pill.appendChild(h('span', 'dp-name', formatShortDay(day.date)));
+      pill.appendChild(h('span', 'dp-num', String(day.dayNumber)));
+      pill.addEventListener('click', function () {
+        state.selectedDay = day.date;
+        render();
+      });
+      els.dayPicker.appendChild(pill);
+    });
+  }
+
+  function renderDayView() {
+    var data = state.data;
+    var weekDates = data.days.map(function (day) {
+      return day.date;
+    });
+    if (weekDates.indexOf(state.selectedDay) === -1) {
+      state.selectedDay = weekDates.indexOf(todayStr()) !== -1 ? todayStr() : weekDates[0];
+    }
+
+    var title = h('h2', 'day-title');
+    title.appendChild(h('span', null, capitalize(formatLongDate(state.selectedDay))));
+    if (state.selectedDay === todayStr()) {
+      title.appendChild(h('span', 'today-badge', "Aujourd'hui"));
+    }
+
+    var list = h('div', 'film-list');
+    var films = filmsForDay(data, state.selectedDay);
+    films.forEach(function (film) {
+      list.appendChild(buildFilmCard(film, state.selectedDay));
+    });
+
+    var fragment = document.createDocumentFragment();
+    fragment.appendChild(title);
+    if (films.length) {
+      fragment.appendChild(list);
+    } else {
+      fragment.appendChild(h('p', 'empty', 'Aucune séance publiée pour ce jour.'));
+    }
+    return fragment;
+  }
+
+  function renderWeekView() {
+    var fragment = document.createDocumentFragment();
+    var data = state.data;
+    var total = 0;
+
+    data.days.forEach(function (day) {
+      var films = filmsForDay(data, day.date);
+      total += films.length;
+      var section = h('section', 'day-section' + (day.isToday ? ' today' : ''));
+      var title = h('h2', 'day-title');
+      title.appendChild(h('span', null, capitalize(formatLongDate(day.date))));
+      if (day.isToday) title.appendChild(h('span', 'today-badge', "Aujourd'hui"));
+      section.appendChild(title);
+
+      if (films.length) {
+        films.forEach(function (film) {
+          section.appendChild(buildWeekRow(film, day.date));
+        });
+      } else {
+        section.appendChild(h('p', 'empty', 'Aucune séance.'));
+      }
+      fragment.appendChild(section);
+    });
+
+    if (total === 0) {
+      return h('p', 'empty', 'Aucune séance publiée pour cette semaine.');
+    }
+    return fragment;
+  }
+
+  function renderLegend() {
+    els.legend.innerHTML = '';
+    if (!state.data || !state.data.legends.length) return;
+    state.data.legends.forEach(function (item) {
+      var span = h('span');
+      span.appendChild(h('b', null, item.code));
+      span.appendChild(document.createTextNode(' : ' + item.label));
+      els.legend.appendChild(span);
+    });
+  }
+
+  function renderLastUpdate() {
+    if (!state.data) {
+      els.lastUpdate.textContent = '';
+      return;
+    }
+    var date = new Date(state.data.fetchedAt);
+    els.lastUpdate.textContent =
+      'Dernière actualisation : ' +
+      new Intl.DateTimeFormat('fr-FR', {
+        dateStyle: 'long',
+        timeStyle: 'short',
+        timeZone: 'Europe/Paris',
+      }).format(date);
+  }
+
+  function render() {
+    if (!state.data) return;
+    els.weekLabel.textContent = formatWeekLabel(state.data.weekStart, state.data.weekEnd);
+
+    els.tabDay.classList.toggle('active', state.tab === 'day');
+    els.tabWeek.classList.toggle('active', state.tab === 'week');
+    els.tabDay.setAttribute('aria-selected', String(state.tab === 'day'));
+    els.tabWeek.setAttribute('aria-selected', String(state.tab === 'week'));
+
+    renderDayPicker();
+    renderLegend();
+    renderLastUpdate();
+
+    els.content.innerHTML = '';
+    els.content.appendChild(state.tab === 'day' ? renderDayView() : renderWeekView());
+  }
+
+  els.tabDay.addEventListener('click', function () {
+    state.tab = 'day';
+    render();
+  });
+
+  els.tabWeek.addEventListener('click', function () {
+    state.tab = 'week';
+    render();
+  });
+
+  els.prevWeek.addEventListener('click', function () {
+    state.anchorDate = addDays(state.anchorDate, -7);
+    load();
+  });
+
+  els.nextWeek.addEventListener('click', function () {
+    state.anchorDate = addDays(state.anchorDate, 7);
+    load();
+  });
+
+  els.refresh.addEventListener('click', function () {
+    load();
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && Date.now() - state.lastFetch > 60 * 1000) {
+      load({ silent: true });
+    }
+  });
+
+  setInterval(function () {
+    load({ silent: true });
+  }, REFRESH_INTERVAL_MS);
+
+  load();
+})();
+
+</script>
+  </body>
+</html>

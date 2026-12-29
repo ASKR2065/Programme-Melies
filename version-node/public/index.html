@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Le Méliès Montreuil — Programme des séances</title>
+    <meta
+      name="description"
+      content="Programme du cinéma Le Méliès à Montreuil : séances du jour et de la semaine, affiches et synopsis, actualisés automatiquement."
+    />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <div class="header-titles">
+          <h1>Le Méliès <span>Montreuil</span></h1>
+          <p class="tagline">Programme des séances</p>
+        </div>
+        <button id="refresh" class="refresh-btn" type="button" title="Actualiser le programme">
+          <span class="refresh-icon" aria-hidden="true">⟳</span>
+          <span class="refresh-label">Actualiser</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="toolbar">
+        <div class="tabs" role="tablist" aria-label="Vue du programme">
+          <button id="tab-day" class="tab active" role="tab" aria-selected="true" type="button">
+            À l'affiche aujourd'hui
+          </button>
+          <button id="tab-week" class="tab" role="tab" aria-selected="false" type="button">
+            Toute la semaine
+          </button>
+        </div>
+        <div class="week-nav">
+          <button id="prev-week" class="nav-btn" type="button" aria-label="Semaine précédente">
+            ‹
+          </button>
+          <span id="week-label" class="week-label"></span>
+          <button id="next-week" class="nav-btn" type="button" aria-label="Semaine suivante">
+            ›
+          </button>
+        </div>
+      </div>
+
+      <div id="status" class="status" role="status" hidden></div>
+      <div id="day-picker" class="day-picker" role="group" aria-label="Choix du jour"></div>
+      <section id="content" class="content" aria-live="polite"></section>
+
+      <footer class="site-footer">
+        <div id="legend" class="legend"></div>
+        <p>
+          Données récupérées automatiquement sur
+          <a
+            href="https://meliesmontreuil.fr/FR/43/horaires-cinema-le-melies-montreuil.html"
+            target="_blank"
+            rel="noopener"
+            >meliesmontreuil.fr</a
+          >. Actualisation toutes les 5 minutes. Les horaires cliquables renvoient vers la
+          billetterie officielle.
+        </p>
+        <p id="last-update" class="last-update"></p>
+      </footer>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
